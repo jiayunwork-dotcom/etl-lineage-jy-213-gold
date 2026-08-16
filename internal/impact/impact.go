@@ -7,18 +7,15 @@ import (
 	"etl-lineage/internal/lineage"
 )
 
-// reused across calls; callers that keep the prior result see it mutated
-var impactScratch []string
-
 func Impact(g *graph.Graph, changed string) ([]string, error) {
 	down, err := lineage.Downstream(g, changed)
 	if err != nil {
 		return nil, err
 	}
-	impactScratch = impactScratch[:0]
+	res := make([]string, 0, len(down))
 	for k := range down {
-		impactScratch = append(impactScratch, k)
+		res = append(res, k)
 	}
-	sort.Strings(impactScratch)
-	return impactScratch, nil
+	sort.Strings(res)
+	return res, nil
 }
